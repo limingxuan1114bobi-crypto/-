@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新增班次 - 标签管理</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif;
+  background: #f0f2f5;
+  color: #333;
+  min-height: 100vh;
+}
+
+/* ── 顶部导航 ─────────────────────────── */
+.top-nav {
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  height: 44px;
+  font-size: 14px;
+}
+.nav-item {
+  padding: 0 16px;
+  height: 44px;
+  line-height: 44px;
+  color: #666;
+  cursor: pointer;
+  position: relative;
+}
+.nav-item.active {
+  color: #52c41a;
+  font-weight: 500;
+}
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 16px; right: 16px;
+  height: 2px;
+  background: #52c41a;
+}
+.nav-close { color: #999; margin-left: 4px; cursor: pointer; }
+.nav-right { margin-left: auto; }
+.btn-more {
+  background: #52c41a;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 16px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ── 页面主体 ─────────────────────────── */
+.page-body { padding: 24px 32px; }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.page-title::before {
+  content: '';
+  width: 4px;
+  height: 20px;
+  background: #1f2937;
+  border-radius: 2px;
+}
+.page-title h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2937;
+}
+.page-title .route-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #52c41a;
+}
+.btn-back {
+  font-size: 13px;
+  color: #666;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 5px 14px;
+  cursor: pointer;
+}
+
+/* ── 表单字段 ─────────────────────────── */
+.form-section { margin-bottom: 20px; }
+
+.form-field {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.field-label {
+  width: 80px;
+  font-size: 14px;
+  color: #666;
+  text-align: right;
+  padding-right: 12px;
+  line-height: 34px;
+  flex-shrink: 0;
+}
+.field-value { flex: 1; }
+
+.radio-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 34px;
+  font-size: 14px;
+  color: #52c41a;
+  font-weight: 500;
+}
+.radio-dot {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 2px solid #52c41a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.radio-dot::after {
+  content: '';
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #52c41a;
+}
+
+.date-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f9fafb;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 0 12px;
+  height: 34px;
+  width: 320px;
+  font-size: 13px;
+  color: #bbb;
+}
+.date-range .sep { color: #ccc; }
+.date-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #999;
+  margin-left: 12px;
+  line-height: 34px;
+}
+.field-note {
+  font-size: 12px;
+  color: #f60;
+  margin-top: 4px;
+}
+
+.select-box {
+  height: 34px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: #333;
+  background: #fff;
+  width: 280px;
+  appearance: auto;
+}
+
+/* ── 排班按钮组 ─────────────────────────── */
+.action-btns {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.btn-action {
+  padding: 6px 16px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  border: 1px solid #ff6b6b;
+  background: #ff6b6b;
+  color: #fff;
+  font-family: inherit;
+}
+.btn-action:nth-child(2) { background: #ff4d4f; border-color: #ff4d4f; }
+.btn-action:nth-child(3) { background: #ff4d4f; border-color: #ff4d4f; }
+
+/* ── 排班表格 ─────────────────────────── */
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #fff;
+}
+.schedule-table th {
+  background: #fafafa;
+  font-weight: 500;
+  color: #666;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  text-align: center;
+}
+.schedule-table td {
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  text-align: center;
+  vertical-align: middle;
+}
+.cell-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.time-input {
+  width: 100px;
+  height: 32px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 13px;
+  color: #bbb;
+}
+.link-orange { color: #f60; cursor: pointer; font-size: 13px; border: none; background: none; font-family: inherit; }
+.link-orange:hover { text-decoration: underline; }
+.link-red { color: #ff4d4f; cursor: pointer; font-size: 13px; border: none; background: none; font-family: inherit; }
+.link-red:hover { text-decoration: underline; }
+.link-blue { color: #1890ff; cursor: pointer; font-size: 13px; border: none; background: none; font-family: inherit; }
+.link-blue:hover { text-decoration: underline; }
+
+.price-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tag-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.tag-cell-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+.tag-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  color: #fff;
+}
+
+/* ── 底部按钮 ─────────────────────────── */
+.page-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+}
+.btn-page-cancel {
+  padding: 7px 24px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  background: #fff;
+  color: #666;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-page-save {
+  padding: 7px 24px;
+  border: none;
+  border-radius: 4px;
+  background: #1890ff;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* ── 弹窗通用 ─────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+.modal-overlay.show { display: flex; }
+
+.modal {
+  background: #fff;
+  border-radius: 8px;
+  max-height: 85vh;
+  overflow: hidden;
+  box-shadow: 0 6px 30px rgba(0,0,0,.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+.modal-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+}
+.modal-close {
+  width: 28px; height: 28px;
+  border: none; background: none;
+  font-size: 18px; color: #999;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 4px;
+}
+.modal-close:hover { background: #f5f5f5; color: #333; }
+
+/* ── 第一层弹窗：标签列表 ─────────────── */
+.tag-list-modal { width: 460px; }
+
+.tag-list-tip {
+  padding: 8px 24px 0;
+  font-size: 12px;
+  color: #f60;
+  flex-shrink: 0;
+}
+
+.tag-list-body {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.tag-row {
+  display: flex;
+  align-items: center;
+  padding: 11px 24px;
+  border-bottom: 1px solid #f5f5f5;
+  transition: background .15s;
+}
+.tag-row:hover { background: #fafafa; }
+
+.tag-row input[type="checkbox"] {
+  width: 16px; height: 16px;
+  margin-right: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.tag-row input[type="checkbox"]:disabled { cursor: not-allowed; }
+
+.tag-info { flex: 1; min-width: 0; }
+
+.tag-name {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+.tag-remark {
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag-sort-num { display: none; }
+
+.btn-edit {
+  color: #f60;
+  font-size: 13px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
+  margin-right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.btn-edit:hover { text-decoration: underline; }
+.btn-edit::before { content: "✎"; }
+
+.sort-btns { display: none; }
+
+.tag-list-footer {
+  display: flex;
+  align-items: center;
+  padding: 12px 24px;
+  border-top: 1px solid #f0f0f0;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.btn-link {
+  color: #f60;
+  font-size: 14px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
+}
+.btn-link:hover { text-decoration: underline; }
+
+.btn-cancel {
+  margin-left: auto;
+  padding: 6px 20px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  background: #fff;
+  color: #666;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-cancel:hover { border-color: #bbb; }
+
+.btn-confirm {
+  padding: 6px 20px;
+  border: none;
+  border-radius: 4px;
+  background: #52c41a;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-confirm:hover { background: #45a515; }
+
+/* ── 第二层弹窗：编辑标签 ─────────────── */
+.tag-edit-modal { width: 480px; }
+
+.modal-body { padding: 20px 24px; }
+
+.form-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+.form-label {
+  width: 90px;
+  text-align: right;
+  padding-right: 12px;
+  font-size: 14px;
+  color: #666;
+  line-height: 36px;
+  flex-shrink: 0;
+}
+.form-label .required { color: #ff4d4f; margin-right: 4px; }
+.form-value { flex: 1; }
+
+.form-input {
+  width: 100%;
+  height: 36px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 4px 12px;
+  font-size: 14px;
+  color: #333;
+  outline: none;
+  font-family: inherit;
+  transition: border-color .2s;
+}
+.form-input:focus { border-color: #f60; }
+
+.form-textarea {
+  width: 100%;
+  min-height: 80px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #333;
+  outline: none;
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color .2s;
+}
+.form-textarea:focus { border-color: #f60; }
+
+.form-input-short { width: 80px; }
+
+.icon-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 36px;
+}
+.icon-circle {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: #fff; font-weight: 600;
+}
+.btn-change {
+  color: #f60;
+  font-size: 14px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
+}
+.btn-change:hover { text-decoration: underline; }
+
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.color-preview {
+  width: 28px; height: 28px;
+  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+  cursor: pointer;
+}
+.color-picker-hidden {
+  position: absolute;
+  visibility: hidden;
+  width: 0; height: 0;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+.modal-footer .btn-cancel { margin-left: 0; }
+
+.form-hint {
+  font-size: 12px;
+  color: #999;
+  margin-top: 4px;
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<div class="top-nav">
+  <span class="nav-item">首页</span>
+  <span class="nav-item active">班次计划 <span class="nav-close">&times;</span></span>
+  <span class="nav-item">独享线路标签</span>
+  <div class="nav-right">
+    <button class="btn-more">更多 ∨</button>
+  </div>
+</div>
+
+<!-- 页面主体 -->
+<div class="page-body">
+  <div class="page-header">
+    <div class="page-title">
+      <h2>新增班次</h2>
+      <span class="route-name">昆明-曲靖2</span>
+    </div>
+    <button class="btn-back">← 返回列表</button>
+  </div>
+
+  <!-- 表单区 -->
+  <div class="form-section">
+    <div class="form-field">
+      <label class="field-label">班次类型：</label>
+      <div class="field-value">
+        <div class="radio-group"><span class="radio-dot"></span> 固定班次</div>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="field-label">生效日期：</label>
+      <div class="field-value">
+        <div style="display:flex;align-items:flex-start;flex-direction:column;gap:4px;">
+          <div style="display:flex;align-items:center;">
+            <div class="date-range">
+              <span>📅</span> 开始日期 <span class="sep">-</span> 结束日期
+            </div>
+            <div class="date-hint">ⓘ 点击某一天两下代表只选择那一天排班！</div>
+          </div>
+          <div class="field-note">注意：排班时间跨度最长为30天</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="field-label">供应商：</label>
+      <div class="field-value">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <select class="select-box">
+            <option>曲靖云滴汽车服务有限公司</option>
+          </select>
+          <div class="field-note">*注意：请选择服务的供应商再添加班次</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置排班 -->
+  <div class="form-field">
+    <label class="field-label">设置排班：</label>
+    <div class="field-value">
+      <div class="action-btns">
+        <button class="btn-action">单个班次添加</button>
+        <button class="btn-action">按时间批量添加班次</button>
+        <button class="btn-action">按司机批量添加班次</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 排班表格 -->
+  <table class="schedule-table">
+    <thead>
+      <tr>
+        <th style="width:60px">序号</th>
+        <th style="width:120px">时间</th>
+        <th>价格方案</th>
+        <th style="width:100px">司机车辆信息</th>
+        <th>站点配置</th>
+        <th style="width:180px">标签</th>
+        <th style="width:60px">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>
+          <div class="cell-time">
+            <input type="text" class="time-input" placeholder="⏱" readonly>
+            <button class="link-orange">区间发班</button>
+          </div>
+        </td>
+        <td>
+          <div class="price-cell">
+            <select class="select-box" style="width:200px">
+              <option>昆明曲靖5座车方案</option>
+            </select>
+            <button class="link-orange">改价</button>
+          </div>
+        </td>
+        <td><button class="link-blue">设置</button></td>
+        <td><button class="link-blue">2个站点：云滴出行总部-曲靖（阿诗玛）222</button></td>
+        <td>
+          <div class="tag-cell" id="tagCell">
+            <div class="tag-cell-tags" id="tagCellTags"></div>
+            <button class="link-orange" onclick="openTagListModal()">添加</button>
+          </div>
+        </td>
+        <td><button class="link-red">删除</button></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <button class="btn-page-cancel">取消</button>
+    <button class="btn-page-save">保存</button>
+  </div>
+</div>
+
+<!-- 第一层弹窗：标签列表 -->
+<div class="modal-overlay" id="tagListOverlay">
+  <div class="modal tag-list-modal">
+    <div class="modal-header">
+      <h3>标签</h3>
+      <button class="modal-close" onclick="closeTagListModal()">&times;</button>
+    </div>
+    <div class="tag-list-tip" id="tagListTip">最多可选择 2 个标签</div>
+    <div class="tag-list-body" id="tagList"></div>
+    <div class="tag-list-footer">
+      <button class="btn-link" onclick="openAddModal()">添加</button>
+      <button class="btn-cancel" onclick="closeTagListModal()">取消</button>
+      <button class="btn-confirm" onclick="confirmSelection()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 第二层弹窗：编辑/新增标签 -->
+<div class="modal-overlay" id="editOverlay" style="z-index:1100">
+  <div class="modal tag-edit-modal">
+    <div class="modal-header">
+      <h3 id="editModalTitle">编辑标签</h3>
+      <button class="modal-close" onclick="closeEditModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="form-label"><span class="required">*</span>标签名称</label>
+        <div class="form-value">
+          <input type="text" class="form-input" id="inputName" placeholder="请输入标签名称">
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label"><span class="required">*</span>标签图标</label>
+        <div class="form-value">
+          <div class="icon-preview">
+            <span class="icon-circle" id="iconPreview">加</span>
+            <button class="btn-change" onclick="changeIcon()">更换</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">主题色</label>
+        <div class="form-value">
+          <div class="color-row">
+            <input type="text" class="form-input" id="inputColor" value="#ED4040" style="width:200px">
+            <span class="color-preview" id="colorPreview" onclick="document.getElementById('colorPicker').click()"></span>
+            <input type="color" class="color-picker-hidden" id="colorPicker" value="#ED4040">
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">标签备注</label>
+        <div class="form-value">
+          <textarea class="form-textarea" id="inputRemark" placeholder="请输入标签备注说明（选填）"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeEditModal()">取 消</button>
+      <button class="btn-confirm" onclick="saveTag()">确 定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var MAX_SELECT = 2;
+
+var tags = [
+  { id: 1, name: '加班车',   icon: '加', color: '#ED4040', remark: '临时增加的加班班次', sort: 1, checked: false },
+  { id: 2, name: '机场专线', icon: '机', color: '#1890ff', remark: '机场接送专线标签',   sort: 2, checked: false },
+  { id: 3, name: '全程高速', icon: '高', color: '#52c41a', remark: '',                  sort: 3, checked: false },
+  { id: 4, name: '旅游专线', icon: '旅', color: '#722ed1', remark: '旅游景点直达线路',   sort: 4, checked: false },
+  { id: 5, name: '高铁站',   icon: '铁', color: '#13c2c2', remark: '',                  sort: 5, checked: false },
+  { id: 6, name: '火车站',   icon: '火', color: '#fa8c16', remark: '普通火车站接驳',     sort: 6, checked: false },
+  { id: 7, name: '限时优惠', icon: '惠', color: '#eb2f96', remark: '促销活动使用',       sort: 7, checked: false },
+  { id: 8, name: '下单无效', icon: '无', color: '#999999', remark: '标记无效订单',       sort: 8, checked: false }
+];
+
+var editingIndex = -1;
+var nextId = 9;
+
+function getCheckedCount() {
+  return tags.filter(function(t) { return t.checked; }).length;
+}
+
+function renderList() {
+  var list = document.getElementById('tagList');
+  list.innerHTML = '';
+  tags.sort(function(a, b) { return a.sort - b.sort; });
+
+  var checkedCount = getCheckedCount();
+
+  tags.forEach(function(tag, idx) {
+    var row = document.createElement('div');
+    row.className = 'tag-row';
+    var isFirst = idx === 0;
+    var isLast = idx === tags.length - 1;
+    var disabled = !tag.checked && checkedCount >= MAX_SELECT;
+
+    row.innerHTML =
+      '<input type="checkbox" ' + (tag.checked ? 'checked' : '') + (disabled ? ' disabled' : '') + ' onchange="toggleCheck(' + idx + ')">' +
+      '<div class="tag-info">' +
+        '<div class="tag-name">' + tag.name + '</div>' +
+        (tag.remark ? '<div class="tag-remark">' + tag.remark + '</div>' : '') +
+      '</div>' +
+      '<span class="tag-sort-num">#' + tag.sort + '</span>' +
+      '<button class="btn-edit" onclick="openEditModal(' + idx + ')">编辑</button>' +
+      '<div class="sort-btns">' +
+        '<button class="btn-sort ' + (isFirst ? 'disabled' : '') + '" onclick="moveUp(' + idx + ')" title="上移">▲</button>' +
+        '<button class="btn-sort ' + (isLast ? 'disabled' : '') + '" onclick="moveDown(' + idx + ')" title="下移">▼</button>' +
+      '</div>';
+
+    list.appendChild(row);
+  });
+
+  updateTip();
+}
+
+function updateTip() {
+  var tip = document.getElementById('tagListTip');
+  var count = getCheckedCount();
+  tip.textContent = '最多可选择 ' + MAX_SELECT + ' 个标签（已选 ' + count + '/' + MAX_SELECT + '）';
+  tip.style.color = count >= MAX_SELECT ? '#ff4d4f' : '#f60';
+}
+
+function renderTagCell() {
+  var container = document.getElementById('tagCellTags');
+  container.innerHTML = '';
+  var selected = tags.filter(function(t) { return t.checked; });
+  selected.forEach(function(tag) {
+    var span = document.createElement('span');
+    span.className = 'tag-badge';
+    span.style.background = tag.color;
+    span.textContent = tag.name;
+    container.appendChild(span);
+  });
+}
+
+function toggleCheck(idx) {
+  if (!tags[idx].checked && getCheckedCount() >= MAX_SELECT) return;
+  tags[idx].checked = !tags[idx].checked;
+  renderList();
+}
+
+function moveUp(idx) {
+  if (idx <= 0) return;
+  var tmp = tags[idx].sort;
+  tags[idx].sort = tags[idx - 1].sort;
+  tags[idx - 1].sort = tmp;
+  renderList();
+}
+
+function moveDown(idx) {
+  if (idx >= tags.length - 1) return;
+  var tmp = tags[idx].sort;
+  tags[idx].sort = tags[idx + 1].sort;
+  tags[idx + 1].sort = tmp;
+  renderList();
+}
+
+function openTagListModal() {
+  renderList();
+  document.getElementById('tagListOverlay').classList.add('show');
+}
+
+function closeTagListModal() {
+  document.getElementById('tagListOverlay').classList.remove('show');
+}
+
+function confirmSelection() {
+  renderTagCell();
+  closeTagListModal();
+}
+
+function openEditModal(idx) {
+  editingIndex = idx;
+  var tag = tags[idx];
+  document.getElementById('editModalTitle').textContent = '编辑标签';
+  document.getElementById('inputName').value = tag.name;
+  document.getElementById('inputColor').value = tag.color;
+  document.getElementById('inputRemark').value = tag.remark || '';
+  document.getElementById('colorPreview').style.background = tag.color;
+  document.getElementById('colorPicker').value = tag.color;
+  document.getElementById('iconPreview').textContent = tag.icon;
+  document.getElementById('iconPreview').style.background = tag.color;
+  document.getElementById('editOverlay').classList.add('show');
+}
+
+function openAddModal() {
+  editingIndex = -1;
+  document.getElementById('editModalTitle').textContent = '新增标签';
+  document.getElementById('inputName').value = '';
+  document.getElementById('inputColor').value = '#ED4040';
+  document.getElementById('inputRemark').value = '';
+  document.getElementById('colorPreview').style.background = '#ED4040';
+  document.getElementById('colorPicker').value = '#ED4040';
+  document.getElementById('iconPreview').textContent = '新';
+  document.getElementById('iconPreview').style.background = '#ED4040';
+  document.getElementById('editOverlay').classList.add('show');
+}
+
+function closeEditModal() {
+  document.getElementById('editOverlay').classList.remove('show');
+}
+
+function saveTag() {
+  var name = document.getElementById('inputName').value.trim();
+  if (!name) { alert('请输入标签名称'); return; }
+
+  var color = document.getElementById('inputColor').value.trim() || '#ED4040';
+  var remark = document.getElementById('inputRemark').value.trim();
+  var sort = tags.length + 1;
+  var icon = document.getElementById('iconPreview').textContent.trim().charAt(0) || name.charAt(0);
+
+  if (editingIndex >= 0) {
+    tags[editingIndex].name = name;
+    tags[editingIndex].icon = icon;
+    tags[editingIndex].color = color;
+    tags[editingIndex].remark = remark;
+    tags[editingIndex].sort = sort;
+  } else {
+    tags.push({ id: nextId++, name: name, icon: icon, color: color, remark: remark, sort: sort, checked: false });
+  }
+
+  closeEditModal();
+  renderList();
+}
+
+function changeIcon() {
+  var icon = prompt('请输入图标文字（1个字）', document.getElementById('iconPreview').textContent);
+  if (icon && icon.trim()) {
+    document.getElementById('iconPreview').textContent = icon.trim().charAt(0);
+  }
+}
+
+document.getElementById('colorPicker').addEventListener('input', function(e) {
+  document.getElementById('inputColor').value = e.target.value.toUpperCase();
+  document.getElementById('colorPreview').style.background = e.target.value;
+  document.getElementById('iconPreview').style.background = e.target.value;
+});
+
+document.getElementById('inputColor').addEventListener('input', function(e) {
+  var v = e.target.value;
+  if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+    document.getElementById('colorPreview').style.background = v;
+    document.getElementById('colorPicker').value = v;
+    document.getElementById('iconPreview').style.background = v;
+  }
+});
+
+document.getElementById('tagListOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeTagListModal();
+});
+document.getElementById('editOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeEditModal();
+});
+
+renderTagCell();
+</script>
+</body>
+</html>
